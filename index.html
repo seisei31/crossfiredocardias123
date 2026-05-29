@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CROSSFIRE — The World's FPS</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #C8102E;
+    --red-dark: #8B0000;
+    --red-glow: rgba(200,16,46,0.35);
+    --dark: #0a0a0c;
+    --dark2: #111115;
+    --dark3: #18181d;
+    --dark4: #1f1f26;
+    --gray: #2a2a32;
+    --text: #e8e8f0;
+    --text-muted: #888898;
+    --text-dim: #555565;
+    --gold: #d4a017;
+    --gold2: #f0c040;
+    --silver: #a0a0b0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--dark);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    background: rgba(10,10,12,0.95);
+    border-bottom: 1px solid rgba(200,16,46,0.3);
+    padding: 0 2rem;
+    display: flex; align-items: center; gap: 2rem;
+    height: 56px;
+    backdrop-filter: blur(8px);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    color: var(--red);
+    letter-spacing: 0.08em;
+    text-decoration: none;
+  }
+  nav a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  nav a:hover { color: var(--red); }
+  .nav-links { display: flex; gap: 1.5rem; margin-left: auto; }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+    overflow: hidden;
+    padding: 6rem 2rem 4rem;
+    background: linear-gradient(180deg, #0a0008 0%, #0a0a0c 60%, #0a0a0c 100%);
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 30%, rgba(200,16,46,0.12) 0%, transparent 70%),
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 60px,
+        rgba(200,16,46,0.03) 60px,
+        rgba(200,16,46,0.03) 61px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 60px,
+        rgba(200,16,46,0.03) 60px,
+        rgba(200,16,46,0.03) 61px
+      );
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 900px; }
+  .hero-tag {
+    display: inline-block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    color: var(--red);
+    text-transform: uppercase;
+    border: 1px solid rgba(200,16,46,0.4);
+    padding: 0.3rem 1rem;
+    border-radius: 2px;
+    margin-bottom: 1.5rem;
+  }
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 15vw, 11rem);
+    line-height: 0.9;
+    letter-spacing: 0.04em;
+    color: #fff;
+    text-shadow: 0 0 80px rgba(200,16,46,0.4);
+  }
+  .hero h1 span { color: var(--red); }
+  .hero-sub {
+    margin-top: 1.5rem;
+    font-size: 1rem;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    line-height: 1.6;
+    max-width: 600px;
+    margin-left: auto; margin-right: auto;
+  }
+  .hero-stats {
+    display: flex; gap: 3rem; justify-content: center;
+    margin-top: 3rem;
+    flex-wrap: wrap;
+  }
+  .hero-stat { text-align: center; }
+  .hero-stat .num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.8rem;
+    color: #fff;
+    line-height: 1;
+  }
+  .hero-stat .num span { color: var(--red); }
+  .hero-stat .label {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-top: 0.3rem;
+  }
+  .hero-divider {
+    width: 1px; background: var(--gray);
+    height: 50px; align-self: center;
+  }
+  .scroll-hint {
+    position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    font-size: 0.65rem; letter-spacing: 0.2em; color: var(--text-dim);
+    text-transform: uppercase;
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  }
+  .scroll-line {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--red), transparent);
+    animation: scrollAnim 1.8s ease-in-out infinite;
+  }
+  @keyframes scrollAnim { 0%,100%{opacity:0.3;transform:scaleY(0.7)} 50%{opacity:1;transform:scaleY(1)} }
+
+  /* SECTIONS */
+  section { padding: 5rem 2rem; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    color: var(--red);
+    text-transform: uppercase;
+    display: flex; align-items: center; gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .section-label::before {
+    content: '';
+    display: block;
+    width: 24px; height: 1px;
+    background: var(--red);
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    letter-spacing: 0.04em;
+    line-height: 1;
+    color: #fff;
+    margin-bottom: 1.5rem;
+  }
+  .section-desc {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    line-height: 1.8;
+    max-width: 680px;
+  }
+
+  /* HISTORY */
+  #history { background: var(--dark2); }
+  .timeline {
+    position: relative;
+    margin-top: 3rem;
+    padding-left: 2rem;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--red), transparent);
+  }
+  .timeline-item {
+    position: relative;
+    margin-bottom: 2.5rem;
+    padding-left: 1.5rem;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute; left: -2rem;
+    top: 6px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 12px var(--red-glow);
+  }
+  .timeline-year {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    color: var(--red);
+    letter-spacing: 0.1em;
+  }
+  .timeline-text {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-top: 0.3rem;
+  }
+  .timeline-text strong { color: var(--text); font-weight: 600; }
+
+  /* REGIONS */
+  #regions { background: var(--dark3); }
+  .regions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+  .region-card {
+    background: var(--dark4);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 4px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.2s;
+  }
+  .region-card:hover {
+    border-color: rgba(200,16,46,0.4);
+    transform: translateY(-2px);
+  }
+  .region-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent, var(--red));
+  }
+  .region-flag {
+    font-size: 2rem;
+    margin-bottom: 0.75rem;
+  }
+  .region-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 0.06em;
+    color: #fff;
+    margin-bottom: 0.25rem;
+  }
+  .region-publisher {
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent, var(--red));
+    margin-bottom: 1rem;
+    font-weight: 600;
+  }
+  .region-detail {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 1rem;
+  }
+  .region-tags {
+    display: flex; flex-wrap: wrap; gap: 0.4rem;
+  }
+  .tag {
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 600;
+    padding: 0.2rem 0.6rem;
+    border-radius: 2px;
+    background: rgba(255,255,255,0.06);
+    color: var(--text-muted);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .tag.hot { background: rgba(200,16,46,0.12); color: var(--red); border-color: rgba(200,16,46,0.3); }
+
+  /* GAME MODES */
+  #modes { background: var(--dark2); }
+  .modes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+    margin-top: 3rem;
+  }
+  .mode-card {
+    background: var(--dark4);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 4px;
+    padding: 1.25rem 1.5rem;
+    display: flex; gap: 1rem; align-items: flex-start;
+    transition: border-color 0.3s;
+  }
+  .mode-card:hover { border-color: rgba(200,16,46,0.35); }
+  .mode-icon {
+    width: 40px; height: 40px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+    border-radius: 4px;
+    background: rgba(200,16,46,0.12);
+    color: var(--red);
+  }
+  .mode-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #fff;
+    margin-bottom: 0.35rem;
+  }
+  .mode-desc {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  /* ESPORTS */
+  #esports { background: var(--dark3); }
+  .cfs-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    margin-top: 3rem;
+    margin-bottom: 3rem;
+  }
+  @media(max-width: 700px) { .cfs-header { grid-template-columns: 1fr; } }
+  .cfs-info p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.8; margin-bottom: 1rem; }
+  .cfs-info p strong { color: var(--text); }
+  .stat-boxes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .stat-box {
+    background: var(--dark4);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 4px;
+    padding: 1.25rem;
+    text-align: center;
+  }
+  .stat-box .big {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    color: var(--red);
+    line-height: 1;
+  }
+  .stat-box .small {
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-top: 0.35rem;
+  }
+  .podium-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 2rem;
+    font-size: 0.85rem;
+  }
+  .podium-table thead tr {
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .podium-table th {
+    padding: 0.6rem 1rem;
+    text-align: left;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    font-weight: 600;
+  }
+  .podium-table td {
+    padding: 0.75rem 1rem;
+    color: var(--text-muted);
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .podium-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .pos-1 { color: var(--gold2) !important; font-weight: 700; }
+  .pos-2 { color: var(--silver) !important; font-weight: 700; }
+  .pos-3 { color: #cd7f32 !important; font-weight: 700; }
+  .team-flag { margin-right: 0.4rem; }
+  .prize-amt { color: var(--text); font-weight: 600; font-family: 'Barlow Condensed', sans-serif; letter-spacing: 0.05em; font-size: 0.95rem; }
+
+  /* FACTIONS */
+  #factions { background: var(--dark2); }
+  .factions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+  @media(max-width: 600px) { .factions-grid { grid-template-columns: 1fr; } }
+  .faction-card {
+    border-radius: 4px;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .faction-card.gr {
+    background: linear-gradient(135deg, #001a2e 0%, #0a0a18 100%);
+    border: 1px solid rgba(0,80,160,0.3);
+  }
+  .faction-card.bl {
+    background: linear-gradient(135deg, #1a0000 0%, #0a0a18 100%);
+    border: 1px solid rgba(200,16,46,0.3);
+  }
+  .faction-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+  }
+  .faction-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.25rem;
+  }
+  .faction-card.gr .faction-name { color: #4da6ff; }
+  .faction-card.bl .faction-name { color: var(--red); }
+  .faction-role {
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: var(--text-dim);
+  }
+  .faction-desc {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    line-height: 1.75;
+  }
+
+  /* REGIONAL LEAGUES */
+  #leagues { background: var(--dark3); }
+  .leagues-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+    margin-top: 3rem;
+  }
+  .league-row {
+    background: var(--dark4);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 4px;
+    padding: 1.25rem 1.5rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .league-abbr {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    color: var(--red);
+    min-width: 70px;
+    line-height: 1;
+  }
+  .league-info {}
+  .league-full {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.2rem;
+  }
+  .league-detail {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  /* MOBILE */
+  #mobile { background: var(--dark2); }
+  .mobile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+  .mobile-card {
+    background: var(--dark4);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 4px;
+    padding: 1.5rem;
+  }
+  .mobile-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+  .mobile-sub {
+    font-size: 0.72rem;
+    color: var(--red);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+  }
+  .mobile-desc {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--dark);
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding: 2rem;
+    text-align: center;
+  }
+  footer p { font-size: 0.78rem; color: var(--text-dim); line-height: 1.8; }
+  footer a { color: var(--red); text-decoration: none; }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    color: var(--red);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+  }
+
+  /* DIVIDERS */
+  .red-line {
+    width: 48px; height: 2px;
+    background: var(--red);
+    margin: 2rem 0;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+  @media(max-width: 700px) { .two-col { grid-template-columns: 1fr; gap: 2rem; } }
+
+  /* SCROLL REVEAL */
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* PRIZE TABLE */
+  .prize-section {
+    margin-top: 3rem;
+  }
+  .prize-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-logo">CROSSFIRE</a>
+  <div class="nav-links">
+    <a href="#history">História</a>
+    <a href="#factions">Facções</a>
+    <a href="#modes">Modos</a>
+    <a href="#regions">Regiões</a>
+    <a href="#esports">Esports</a>
+    <a href="#leagues">Ligas</a>
+    <a href="#mobile">Mobile</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-tag">O FPS Mais Jogado do Mundo</div>
+    <h1>CROSS<span>FIRE</span></h1>
+    <p class="hero-sub">
+      Desenvolvido pela Smilegate Entertainment da Coreia do Sul, CrossFire é o FPS tático
+      que conquistou mais de 1 bilhão de contas em mais de 80 países — da Ásia ao Brasil.
+    </p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="num">1<span>B+</span></div>
+        <div class="label">Contas registradas</div>
+      </div>
+      <div class="hero-divider"></div>
+      <div class="hero-stat">
+        <div class="num">8<span>M</span></div>
+        <div class="label">Jogadores simultâneos (recorde)</div>
+      </div>
+      <div class="hero-divider"></div>
+      <div class="hero-stat">
+        <div class="num">80<span>+</span></div>
+        <div class="label">Países com servidores</div>
+      </div>
+      <div class="hero-divider"></div>
+      <div class="hero-stat">
+        <div class="num">2007</div>
+        <div class="label">Ano de lançamento</div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    scroll
+  </div>
+</section>
+
+<!-- HISTORY -->
+<section id="history">
+  <div class="container">
+    <div class="two-col reveal">
+      <div>
+        <div class="section-label">A Saga</div>
+        <h2 class="section-title">HISTÓRIA & ORIGEM</h2>
+        <p class="section-desc">
+          A Smilegate Entertainment, fundada em 2002 na Coreia do Sul, transformou um FPS tático
+          em um fenômeno cultural global. O jogo foi desenvolvido para ser acessível em PCs de baixo
+          desempenho — uma decisão estratégica que abriu as portas para bilhões de jogadores na Ásia.
+        </p>
+        <div class="red-line"></div>
+        <p class="section-desc">
+          Em parceria com a Tencent para o mercado chinês, CrossFire explodiu em popularidade atingindo
+          <strong style="color: var(--text)">1 milhão de jogadores simultâneos na China em abril de 2009</strong>.
+          O jogo chegou a ser registrado no Guinness por atingir 1,8 milhão de acessos simultâneos.
+        </p>
+      </div>
+      <div class="timeline reveal">
+        <div class="timeline-item">
+          <div class="timeline-year">2002</div>
+          <div class="timeline-text">Smilegate Entertainment é fundada na Coreia do Sul por Kwon Hyuk-bin.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-year">JUNHO 2007</div>
+          <div class="timeline-text"><strong>Lançamento na Coreia do Sul.</strong> CrossFire estreia com engine Lithtech Jupiter EX, focado em PCs de entrada.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-year">FEVEREIRO 2008</div>
+          <div class="timeline-text">Expansão para <strong>Japão e Vietnam</strong>. Parceria com Tencent fecha a distribuição para a China.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-year">ABRIL 2008</div>
+          <div class="timeline-text"><strong>China (Tencent)</strong> — Fenômeno imediato. CF torna-se o FPS mais popular do país em menos de 1 ano.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-year">JANEIRO 2009</div>
+          <div class="timeline-text">Lançamento na <strong>América do Norte</strong> (via Z8Games) e nas <strong>Filipinas</strong>. CrossFire ultrapassa 1M de simultâneos na China.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-year">2009–2011</div>
+          <div class="timeline-text">Expansão para <strong>Indonésia, Rússia, Taiwan, Europa e América Latina (Brasil)</strong>.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-year">2013</div>
+          <div class="timeline-text">Inauguração do <strong>CrossFire Stars (CFS)</strong>, o Campeonato Mundial de CrossFire. 1ª edição no Egito.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-year">2014</div>
+          <div class="timeline-text">CF torna-se o <strong>jogo online mais lucrativo do mundo</strong>. Receita de US$ 6,8 bilhões acumulada até 2017.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-year">2024</div>
+          <div class="timeline-text">CFS 2024 em Hangzhou, China: <strong>16 equipes, 6 regiões, US$ 1,43 milhão</strong> em prêmios. Evolution Power (China) é campeã.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FACTIONS -->
+<section id="factions">
+  <div class="container">
+    <div class="section-label reveal">Conflito Global</div>
+    <h2 class="section-title reveal">AS FACÇÕES</h2>
+    <p class="section-desc reveal">
+      CrossFire é centrado no confronto entre duas forças mercenárias: <em>Global Risk</em> e <em>Black List</em>.
+      Ambas disputam contratos militares em cenários ao redor do mundo.
+    </p>
+    <div class="factions-grid reveal">
+      <div class="faction-card gr">
+        <div class="faction-icon">🛡️</div>
+        <div class="faction-name">Global Risk</div>
+        <div class="faction-role">Força Anti-Terrorista</div>
+        <div class="faction-desc">
+          Grupo paramilitar financiado por países estáveis e supostamente comprometido com a ordem e a paz mundial.
+          Equipados com armamentos de alto padrão e treinamento de elite, os agentes da Global Risk operam como
+          força contra-terrorista. No Ghost Mode, são os "homens com armas" — mais lentos, mas armados e letais.
+          Suas operações se estendem por todos os continentes em missões de extração e neutralização de ameaças.
+        </div>
+      </div>
+      <div class="faction-card bl">
+        <div class="faction-icon">☠️</div>
+        <div class="faction-name">Black List</div>
+        <div class="faction-role">Força Mercenária</div>
+        <div class="faction-desc">
+          Grupo dissidente composto por ex-militares e mercenários que operam na sombra, desafiando a ordem
+          estabelecida. Conhecidos por táticas de guerrilha, emboscadas e ações rápidas, os agentes da Black List
+          são ágeis e imprevisíveis. No Ghost Mode, tornam-se praticamente invisíveis, usando furtividade
+          e golpes de faca para eliminar inimigos. Financiados por entidades obscuras com agendas próprias.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GAME MODES -->
+<section id="modes">
+  <div class="container">
+    <div class="section-label reveal">Gameplay</div>
+    <h2 class="section-title reveal">MODOS DE JOGO</h2>
+    <p class="section-desc reveal">
+      CrossFire oferece uma variedade massiva de modos, do clássico Search & Destroy a batalhas contra hordas de mutantes.
+      Disponíveis pelo Z8Games (NA/AL) e nas versões regionais ao redor do mundo.
+    </p>
+    <div class="modes-grid reveal">
+      <div class="mode-card">
+        <div class="mode-icon">💣</div>
+        <div>
+          <div class="mode-name">Search & Destroy</div>
+          <div class="mode-desc">Black List planta a bomba em pontos específicos enquanto Global Risk tenta defusá-la. O modo clássico e principal no cenário competitivo do CFS.</div>
+        </div>
+      </div>
+      <div class="mode-card">
+        <div class="mode-icon">💀</div>
+        <div>
+          <div class="mode-name">Team Deathmatch</div>
+          <div class="mode-desc">Duas equipes competem para acumular o maior número de eliminações em um tempo determinado. Modo ideal para treino e partidas casuais.</div>
+        </div>
+      </div>
+      <div class="mode-card">
+        <div class="mode-icon">👻</div>
+        <div>
+          <div class="mode-name">Ghost Mode</div>
+          <div class="mode-desc">Black List torna-se quase invisível com apenas faca. Global Risk deve usar audição e reflexos para detectar e eliminar os fantasmas antes de serem pegos.</div>
+        </div>
+      </div>
+      <div class="mode-card">
+        <div class="mode-icon">🧟</div>
+        <div>
+          <div class="mode-name">Mutation Mode</div>
+          <div class="mode-desc">Uma praga biológica transforma soldados em mutantes. Black List e Global Risk unem forças para sobreviver. Um soldado eliminado pode virar mutante!</div>
+        </div>
+      </div>
+      <div class="mode-card">
+        <div class="mode-icon">🧟‍♂️</div>
+        <div>
+          <div class="mode-name">Zombie Mode</div>
+          <div class="mode-desc">Um pelotão enfrenta ondas intermináveis de zumbis numa cidade sitiada. Sobreviva a todas as waves e derrote o chefe final para vencer.</div>
+        </div>
+      </div>
+      <div class="mode-card">
+        <div class="mode-icon">🔫</div>
+        <div>
+          <div class="mode-name">Free For All</div>
+          <div class="mode-desc">Cada mercenário por si mesmo. O jogador com mais eliminações no fim do tempo vence. Modo frenético sem dinâmica de equipe.</div>
+        </div>
+      </div>
+      <div class="mode-card">
+        <div class="mode-icon">🏃</div>
+        <div>
+          <div class="mode-name">Escape Mode</div>
+          <div class="mode-desc">Agentes da Black List capturados tentam fugir da base da Global Risk. BL deve chegar à zona de fuga; GR deve impedi-los. Ganhe rounds suficientes para vencer.</div>
+        </div>
+      </div>
+      <div class="mode-card">
+        <div class="mode-icon">🔪</div>
+        <div>
+          <div class="mode-name">Capture Knife Mode</div>
+          <div class="mode-desc">Colete caixas e elimine oponentes apenas com armas brancas. Modo exclusivo que testa habilidades de combate corpo a corpo.</div>
+        </div>
+      </div>
+      <div class="mode-card">
+        <div class="mode-icon">⚔️</div>
+        <div>
+          <div class="mode-name">Gun Game</div>
+          <div class="mode-desc">As armas evoluem a cada eliminação — de pistola simples a equipamentos avançados. O primeiro a completar todos os estágios vence. Combina habilidade e adaptação.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REGIONS -->
+<section id="regions">
+  <div class="container">
+    <div class="section-label reveal">Presença Mundial</div>
+    <h2 class="section-title reveal">REGIÕES & SERVIDORES</h2>
+    <p class="section-desc reveal">
+      CrossFire é operado por publishers locais em cada região, com servidores dedicados e ligas regionais.
+      Conheça como o jogo está presente em cada parte do globo.
+    </p>
+    <div class="regions-grid reveal">
+
+      <div class="region-card" style="--accent: #d4271b;">
+        <div class="region-flag">🇨🇳</div>
+        <div class="region-name">China</div>
+        <div class="region-publisher">Publisher: Tencent Games</div>
+        <div class="region-detail">
+          O maior e mais importante mercado do CrossFire. Lançado em agosto de 2008 pela Tencent,
+          o jogo alcançou 1M de simultâneos em abril de 2009 e foi registrado no Guinness com 1,8M de
+          acessos simultâneos. A liga CFPL (CrossFire Pro League) é a mais tradicional e competitiva do mundo.
+          China domina o CFS com 11 dos 13 títulos mundiais conquistados.
+        </div>
+        <div class="region-tags">
+          <span class="tag hot">Dominante no CFS</span>
+          <span class="tag">CFPL</span>
+          <span class="tag">+100M jogadores</span>
+          <span class="tag">Tencent</span>
+        </div>
+      </div>
+
+      <div class="region-card" style="--accent: #009b3a;">
+        <div class="region-flag">🇧🇷</div>
+        <div class="region-name">Brasil</div>
+        <div class="region-publisher">Publisher: Z8Games (Smilegate West)</div>
+        <div class="region-detail">
+          Lançado em agosto de 2011, o Brasil é o único país fora da Ásia a ter conquistado o CFS —
+          e fez isso duas vezes! O Brasil possui a CFBL (CrossFire Brazil League), uma das ligas mais
+          organizadas fora da China. Vasco Esports foi vice-campeã no CFS 2024, mostrando a força do país.
+          O jogador brasileiro Goken chegou a assinar com um time chinês em 2024.
+        </div>
+        <div class="region-tags">
+          <span class="tag hot">2x Campeão CFS</span>
+          <span class="tag">CFBL</span>
+          <span class="tag">Z8Games</span>
+          <span class="tag">Vice CFS 2024</span>
+        </div>
+      </div>
+
+      <div class="region-card" style="--accent: #da251d;">
+        <div class="region-flag">🇻🇳</div>
+        <div class="region-name">Vietnam</div>
+        <div class="region-publisher">Publisher: VTC Games</div>
+        <div class="region-detail">
+          Um dos maiores mercados do CrossFire na Ásia. Lançado em março de 2008, o Vietnam tem uma
+          cena extremamente competitiva. A CFVL (CrossFire Vietnam League) envia até 4 times ao CFS
+          Grand Finals após Wolf Empire vencer o CFS Summer Championship 2024. País frequentemente
+          no pódio das edições do mundial.
+        </div>
+        <div class="region-tags">
+          <span class="tag hot">CFVL</span>
+          <span class="tag">4 slots no CFS 2024</span>
+          <span class="tag">VTC Games</span>
+        </div>
+      </div>
+
+      <div class="region-card" style="--accent: #0038a8;">
+        <div class="region-flag">🇵🇭</div>
+        <div class="region-name">Filipinas</div>
+        <div class="region-publisher">Publisher: GameClub</div>
+        <div class="region-detail">
+          Lançado em setembro de 2009 (antes como Lyto Games). O CrossFire é extremamente popular
+          nas Filipinas, com uma comunidade vibrante e liga regional. As Filipinas garantiram 2 slots
+          no CFS 2024 e têm presença constante no cenário competitivo do Sudeste Asiático.
+        </div>
+        <div class="region-tags">
+          <span class="tag hot">SEA</span>
+          <span class="tag">2 slots CFS</span>
+          <span class="tag">GameClub</span>
+        </div>
+      </div>
+
+      <div class="region-card" style="--accent: #006db7;">
+        <div class="region-flag">🇺🇸</div>
+        <div class="region-name">América do Norte</div>
+        <div class="region-publisher">Publisher: Z8Games (crossfire.z8games.com)</div>
+        <div class="region-detail">
+          Lançado em janeiro de 2009, NA é servido pela Z8Games com servidores em todo os EUA
+          (incluindo California West) e Canadá. A região voltou ao CFS em 2023 após 4 anos de ausência.
+          No CFS 2024, NA conquistou 1 slot. O servidor NA oferece todos os modos clássicos incluindo
+          Ghost Mode exclusivo.
+        </div>
+        <div class="region-tags">
+          <span class="tag hot">Z8Games</span>
+          <span class="tag">CFWL</span>
+          <span class="tag">1 slot CFS 2024</span>
+        </div>
+      </div>
+
+      <div class="region-card" style="--accent: #cf2027;">
+        <div class="region-flag">🇪🇺</div>
+        <div class="region-name">Europa / MENA</div>
+        <div class="region-publisher">Publisher: GameRage / Smilegate West</div>
+        <div class="region-detail">
+          Europa foi lançada em novembro de 2011. A região EUMENA (Europe, Middle East, North Africa)
+          inclui países como Turquia, Egito, Portugal, Bélgica e Grécia. No CFS 2024, equipes do Egito
+          e Turquia garantiram 3 slots combinados para a região. Servidor UK é um dos data centers EU West.
+        </div>
+        <div class="region-tags">
+          <span class="tag hot">EUMENA</span>
+          <span class="tag">3 slots CFS 2024</span>
+          <span class="tag">Egito, Turquia</span>
+        </div>
+      </div>
+
+      <div class="region-card" style="--accent: #ff6600;">
+        <div class="region-flag">🇮🇩</div>
+        <div class="region-name">Indonésia</div>
+        <div class="region-publisher">Publisher: Lyto Games (2009) → Next-Gen (2018)</div>
+        <div class="region-detail">
+          Lançado em dezembro de 2009. Um dos maiores mercados do SEA. Em 2018, a Indonésia recebeu
+          uma versão "Next-Gen" do CrossFire com gráficos e mecânicas atualizadas. A comunidade
+          indonésia é uma das mais ativas do Sudeste Asiático.
+        </div>
+        <div class="region-tags">
+          <span class="tag hot">SEA</span>
+          <span class="tag">CF Next-Gen</span>
+          <span class="tag">Lyto Games</span>
+        </div>
+      </div>
+
+      <div class="region-card" style="--accent: #d62718;">
+        <div class="region-flag">🇷🇺</div>
+        <div class="region-name">Rússia</div>
+        <div class="region-publisher">Publisher: Mail.Ru Games</div>
+        <div class="region-detail">
+          Lançado em junho de 2010, o mercado russo tem uma comunidade sólida de FPS. CrossFire
+          compete diretamente com outros shooters populares na região. Mail.Ru Games gerencia a
+          distribuição e os servidores locais para garantir baixa latência.
+        </div>
+        <div class="region-tags">
+          <span class="tag">Mail.Ru</span>
+          <span class="tag">2010</span>
+        </div>
+      </div>
+
+      <div class="region-card" style="--accent: #9c0000;">
+        <div class="region-flag">🇹🇼</div>
+        <div class="region-name">Taiwan</div>
+        <div class="region-publisher">Publisher: ME2 (OMG)</div>
+        <div class="region-detail">
+          Lançado em março de 2011, Taiwan representa um mercado complementar ao da China continental.
+          Região com alta densidade de cybercafés e jogadores ávidos por FPS tático. Integrado
+          ao cenário competitivo asiático do CrossFire.
+        </div>
+        <div class="region-tags">
+          <span class="tag">Asia</span>
+          <span class="tag">ME2 / OMG</span>
+          <span class="tag">2011</span>
+        </div>
+      </div>
+
+      <div class="region-card" style="--accent: #c09000;">
+        <div class="region-flag">🌏</div>
+        <div class="region-name">SEA (Sudeste Asiático)</div>
+        <div class="region-publisher">Publisher: Gambooz / Level Infinite</div>
+        <div class="region-detail">
+          Versão regional para países como Malásia, Tailândia, Singapura e Camboja.
+          Lançado em 2013 para PC. Em dezembro de 2025, CrossFire: Legends (mobile) foi
+          relançado na SEA pela Level Infinite (Tencent) com suporte a Android e iOS em 7 países.
+        </div>
+        <div class="region-tags">
+          <span class="tag hot">CF Legends Mobile</span>
+          <span class="tag">Level Infinite</span>
+          <span class="tag">Dez 2025</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ESPORTS / CFS -->
+<section id="esports">
+  <div class="container">
+    <div class="section-label reveal">Competitivo</div>
+    <h2 class="section-title reveal">CROSSFIRE STARS</h2>
+
+    <div class="cfs-header reveal">
+      <div class="cfs-info">
+        <p>
+          O <strong>CrossFire Stars (CFS)</strong> é o Campeonato Mundial de CrossFire, realizado
+          anualmente desde 2013 pela Smilegate. É o maior torneio dedicado exclusivamente ao CrossFire,
+          funcionando como a principal vitrine do jogo no cenário global de esports.
+        </p>
+        <p>
+          Para se classificar ao CFS, as equipes precisam vencer os <strong>Classificatórios Regionais</strong>
+          realizados em cada região do mundo. O formato inclui Fase de Grupos, Fase Eliminatória e Playoffs.
+          No CFS 2024, 16 equipes de 6 regiões disputaram <strong>US$ 1,43 milhão</strong> em prêmios
+          em Hangzhou, China — com os 4.000 ingressos da final esgotados em minutos.
+        </p>
+        <p>
+          Ao total, <strong>13 edições do CFS</strong> já foram realizadas, com 11 títulos para a China e
+          <strong>2 títulos para o Brasil</strong> — único país fora da Ásia a conquistar o torneio.
+          O prêmio total acumulado em todos os torneios de CrossFire ultrapassa <strong>US$ 27 milhões</strong>.
+        </p>
+      </div>
+      <div class="stat-boxes">
+        <div class="stat-box">
+          <div class="big">13</div>
+          <div class="small">Edições do CFS</div>
+        </div>
+        <div class="stat-box">
+          <div class="big">$27M+</div>
+          <div class="small">Total em prêmios</div>
+        </div>
+        <div class="stat-box">
+          <div class="big">416</div>
+          <div class="small">Torneios realizados</div>
+        </div>
+        <div class="stat-box">
+          <div class="big">$1.43M</div>
+          <div class="small">Prêmio CFS 2024</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CFS 2024 Results -->
+    <div class="prize-section reveal">
+      <div class="prize-title">⚔️ CFS 2024 Grand Finals — Hangzhou, China (Dez 4–15, 2024) — 16 Times</div>
+      <table class="podium-table">
+        <thead>
+          <tr>
+            <th>Pos.</th>
+            <th>Equipe</th>
+            <th>País</th>
+            <th>Prêmio</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="pos-1">🥇 1º</td>
+            <td class="pos-1">Evolution Power</td>
+            <td><span class="team-flag">🇨🇳</span>China</td>
+            <td><span class="prize-amt">$500,000</span></td>
+          </tr>
+          <tr>
+            <td class="pos-2">🥈 2º</td>
+            <td class="pos-2">Vasco Esports</td>
+            <td><span class="team-flag">🇧🇷</span>Brasil</td>
+            <td><span class="prize-amt">$240,000</span></td>
+          </tr>
+          <tr>
+            <td class="pos-3">🥉 3º</td>
+            <td class="pos-3">Wolf Empire</td>
+            <td><span class="team-flag">🇻🇳</span>Vietnam</td>
+            <td><span class="prize-amt">$150,000</span></td>
+          </tr>
+          <tr>
+            <td>4º</td>
+            <td>ANTISOCIAL TEAM</td>
+            <td><span class="team-flag">🇨🇳</span>China</td>
+            <td><span class="prize-amt">$100,000</span></td>
+          </tr>
+          <tr>
+            <td>5–8º</td>
+            <td>Qing Jiu Club / Imperial Esports / All Gamers / …</td>
+            <td>🇨🇳🇻🇳🇧🇷</td>
+            <td><span class="prize-amt">$50,000 cada</span></td>
+          </tr>
+          <tr>
+            <td>9–12º</td>
+            <td>UbecManiacGT / SGJ Reborn / …</td>
+            <td>🇵🇭🇻🇳</td>
+            <td><span class="prize-amt">$30,000 cada</span></td>
+          </tr>
+          <tr>
+            <td>13–16º</td>
+            <td>Ranking / Swamp / Team ALotus / …</td>
+            <td>🇺🇸🇪🇺🇻🇳</td>
+            <td><span class="prize-amt">$30,000 cada</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Top players -->
+    <div class="prize-section reveal" style="margin-top: 2.5rem;">
+      <div class="prize-title">🏆 Top Jogadores por Premiação Total (Histórico)</div>
+      <table class="podium-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Player ID</th>
+            <th>Nome</th>
+            <th>Total Ganho</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="pos-1">1</td><td>Wang, Hao</td><td>🇨🇳</td><td><span class="prize-amt">$942,059</span></td></tr>
+          <tr><td class="pos-2">2</td><td>Zhang, Ye</td><td>🇨🇳</td><td><span class="prize-amt">$917,282</span></td></tr>
+          <tr><td class="pos-3">3</td><td>Zhang, Qian</td><td>🇨🇳</td><td><span class="prize-amt">$892,838</span></td></tr>
+          <tr><td>4</td><td>Yang, Jiawei</td><td>🇨🇳</td><td><span class="prize-amt">$875,697</span></td></tr>
+          <tr><td>5</td><td>Zheng, Pengfei</td><td>🇨🇳</td><td><span class="prize-amt">$676,528</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</section>
+
+<!-- LEAGUES -->
+<section id="leagues">
+  <div class="container">
+    <div class="section-label reveal">Estrutura Competitiva</div>
+    <h2 class="section-title reveal">LIGAS REGIONAIS</h2>
+    <p class="section-desc reveal">
+      Cada região possui sua própria liga profissional que alimenta o pipeline de talentos para o CFS.
+      As ligas são o coração do ecossistema competitivo do CrossFire.
+    </p>
+    <div class="leagues-list reveal">
+      <div class="league-row">
+        <div class="league-abbr">CFPL</div>
+        <div class="league-info">
+          <div class="league-full">CrossFire Pro League — China</div>
+          <div class="league-detail">A liga mais antiga e prestigiada. Sistema de franquias com 10 times. Duas temporadas por ano. Maior pool de prêmios dentre todas as ligas regionais.</div>
+        </div>
+      </div>
+      <div class="league-row">
+        <div class="league-abbr">CFVL</div>
+        <div class="league-info">
+          <div class="league-full">CrossFire Vietnam League</div>
+          <div class="league-detail">Liga vietnamita altamente competitiva. Vietnam envia até 4 representantes ao CFS após a conquista do Summer Championship 2024 pelo Wolf Empire.</div>
+        </div>
+      </div>
+      <div class="league-row">
+        <div class="league-abbr">CFBL</div>
+        <div class="league-info">
+          <div class="league-full">CrossFire Brazil League</div>
+          <div class="league-detail">Liga brasileira organizada pela Z8Games/Smilegate. Brasil é o único país fora da Ásia com 2 títulos mundiais. Vasco Esports foi vice no CFS 2024.</div>
+        </div>
+      </div>
+      <div class="league-row">
+        <div class="league-abbr">CFWL</div>
+        <div class="league-info">
+          <div class="league-full">CrossFire West League — América do Norte</div>
+          <div class="league-detail">Liga norte-americana via Z8Games. Retornou ao CFS em 2023 após 4 anos de ausência. NA conquistou 1 slot no CFS 2024.</div>
+        </div>
+      </div>
+      <div class="league-row">
+        <div class="league-abbr">CFPH</div>
+        <div class="league-info">
+          <div class="league-full">CrossFire Philippines League</div>
+          <div class="league-detail">Liga filipina com torneios regionais regulares. Filipinas garantiu 2 slots no CFS 2024 e mantém presença constante no cenário competitivo SEA.</div>
+        </div>
+      </div>
+      <div class="league-row">
+        <div class="league-abbr">CFEU</div>
+        <div class="league-info">
+          <div class="league-full">EUMENA Regional — Europa, Oriente Médio e Norte da África</div>
+          <div class="league-detail">Região combinada com times do Egito, Turquia, Portugal, Bélgica e Grécia. 3 slots no CFS 2024 com presença de Imperial Esports do Egito.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MOBILE -->
+<section id="mobile">
+  <div class="container">
+    <div class="section-label reveal">Plataformas</div>
+    <h2 class="section-title reveal">CROSSFIRE MOBILE & SPIN-OFFS</h2>
+    <p class="section-desc reveal">
+      O universo CrossFire se expandiu para além do PC com versões mobile, spin-offs de RTS e até uma
+      adaptação para consoles — continuando a missão de alcançar cada vez mais jogadores.
+    </p>
+    <div class="mobile-grid reveal">
+      <div class="mobile-card">
+        <div class="mobile-sub">📱 Mobile — iOS & Android</div>
+        <div class="mobile-title">CrossFire: Legends</div>
+        <div class="mobile-desc">
+          Versão mobile desenvolvida pela Tencent em parceria com a Smilegate. Lançado originalmente
+          em 2018, foi descontinuado e relançado em dezembro de 2025 no Sudeste Asiático (Tailândia,
+          Camboja, Indonésia, Laos, Malásia, Filipinas e Singapura) pela Level Infinite.
+          Inclui modos clássicos: 5v5 Search and Destroy, Team Deathmatch e Hero Mode.
+          Personagens como Fox Howl e Sicaros, além de armas icônicas como AK47-Beast e AWM-Infernal Dragon.
+        </div>
+      </div>
+      <div class="mobile-card">
+        <div class="mobile-sub">🎮 RTS Mobile — iOS & Android</div>
+        <div class="mobile-title">CrossFire: Warzone</div>
+        <div class="mobile-desc">
+          Spin-off de estratégia em tempo real desenvolvido pela Joycity. Lançado globalmente em
+          29 de julho de 2020 para iOS e Android. Usa o universo e as facções do CrossFire (Black List
+          vs Global Risk) em uma experiência completamente diferente — base building, gestão de recursos
+          e batalhas estratégicas em tempo real.
+        </div>
+      </div>
+      <div class="mobile-card">
+        <div class="mobile-sub">🎬 Parceria — Sony Pictures</div>
+        <div class="mobile-title">CrossFire Film</div>
+        <div class="mobile-desc">
+          Em 2015, a Smilegate assinou contrato com a Sony Pictures para adaptação cinematográfica
+          do CrossFire. O filme visa expandir o universo narrativo do conflito entre Global Risk e
+          Black List para uma audiência global de cinema, mostrando o potencial da franquia além dos games.
+        </div>
+      </div>
+      <div class="mobile-card">
+        <div class="mobile-sub">🏆 Esports World Cup 2025</div>
+        <div class="mobile-title">CrossFire no EWC</div>
+        <div class="mobile-desc">
+          CrossFire foi incluído no Esports World Cup 2025 em Riyadh, Arábia Saudita, em parceria
+          de 3 anos com a EWC Foundation. O evento reuniu as melhores equipes do mundo, com All Gamers
+          (China) conquistando o título. A vitória garantiu à China 4 slots no CFS 2025, consolidando
+          a presença do CrossFire no cenário global de esports.
+        </div>
+      </div>
+      <div class="mobile-card">
+        <div class="mobile-sub">📊 Dados de Esports (2024)</div>
+        <div class="mobile-title">Números do Cenário</div>
+        <div class="mobile-desc">
+          O CrossFire atingiu um pico de 35.791 espectadores simultâneos em 2024 (CFS 2024 Grand Finals).
+          O total acumulado em prêmios em 2025 já ultrapassa US$ 6,2 milhões somente nesse ano.
+          Imperial Esports lidera com 160 partidas disputadas. Black Dragons (🇧🇷) e Vincit Gaming
+          completam o top 3 em partidas jogadas no cenário profissional global.
+        </div>
+      </div>
+      <div class="mobile-card">
+        <div class="mobile-sub">🌐 Presente & Futuro</div>
+        <div class="mobile-title">CrossFire em 2025–2026</div>
+        <div class="mobile-desc">
+          Com o CFS 2025 já em andamento, format atualizado com eliminação dupla nos playoffs,
+          times semeados diretamente à fase final para China, Vietnam, Brasil e EUMENA.
+          CrossFire: Legends SEA continua com atualizações sazonais e torneios regionais planejados.
+          O jogo continua vivo e relevante após quase 20 anos de história.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">CROSSFIRE</div>
+  <p>
+    Site informativo sobre CrossFire (2007–presente) | Desenvolvido por Smilegate Entertainment (Coreia do Sul)<br>
+    Dados coletados de <a href="https://crossfire.z8games.com" target="_blank">Z8Games</a>,
+    <a href="https://crossfirefps.fandom.com" target="_blank">CrossFire Wiki</a>,
+    <a href="https://liquipedia.net/crossfire" target="_blank">Liquipedia CrossFire</a>,
+    <a href="https://esportsearnings.com" target="_blank">Esports Earnings</a> e
+    <a href="https://smilegate.com" target="_blank">Smilegate.com</a><br>
+    <span style="color: var(--text-dim); font-size: 0.72rem;">Este é um site de fãs não oficial. CrossFire® é marca registrada da Smilegate Entertainment.</span>
+  </p>
+</footer>
+
+<script>
+const reveals = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 80);
+      obs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+reveals.forEach(r => obs.observe(r));
+</script>
+</body>
+</html>
